@@ -1,6 +1,7 @@
 # hmif-web
 
-Website dan portal pengurus HMIF Universitas Andalas. Repository ini berisi kerangka aplikasi, migrasi database, dan pengujian lokal.
+Website dan portal pengurus HMIF Universitas Andalas.
+Fondasi aplikasi, database, dan pengujian disimpan di repository ini.
 
 ## Stack
 
@@ -9,7 +10,7 @@ Aspirasi memakai Google Sheets lewat Apps Script. Versi dikunci di `package-lock
 
 ## Menjalankan lokal
 
-Butuh Node.js 20.9+ dan Docker (untuk Supabase lokal).
+Butuh Node.js 22+ dan Docker (untuk Supabase lokal).
 
 ```bash
 npm install
@@ -28,6 +29,8 @@ npm run dev
 | `npm run check` | lint + typecheck + build |
 | `npm run db:reset` | reset database **lokal** dan jalankan ulang migration + seed |
 | `npm run db:types` | generate `src/types/database.ts` dari schema lokal |
+| `npm test` | unit test (Vitest) |
+| `npm run import:roster -- --file <xlsx>` | pratinjau impor pengurus; tambah `--commit --actor <username>` untuk menulis |
 | `npm run test:db` | migration + uji SQL di PostgreSQL lokal disposable (`PGHOST`, `PGPORT`) |
 
 `db:reset` hanya untuk database lokal. Jangan pernah reset database remote.
@@ -35,8 +38,18 @@ npm run dev
 ## Data privat
 
 - `private-data/` di-gitignore. Spreadsheet NIM, SK dan bahan internal disimpan di sana.
-- NIM, kode PDH dan secret tidak boleh masuk `docs/`, `public/`, `supabase/seed.sql`, log atau commit.
+- NIM, kode PDH, dan secret tidak boleh masuk file publik, `supabase/seed.sql`, log, atau commit.
 - Data pengurus masuk lewat script impor, bukan seed.
+
+## Impor pengurus
+
+1. Simpan spreadsheet di `private-data/`.
+2. Pratinjau (tanpa database): `npm run import:roster -- --file "private-data/<file>.xlsx"`.
+   Laporan tanpa NIM penuh tersimpan di `private-data/import-output/`.
+3. Commit: isi `DATABASE_URL` di `.env.local`, lalu jalankan dengan `--commit --actor <username petugas identitas>`.
+   Target non-lokal wajib `--allow-remote`. Satu transaksi; gagal = tidak ada yang tersimpan.
+4. Hasil impor belum tampil publik: admin menerbitkan periode arsip dan mengatur `public_visible` di portal.
+5. Ejaan nama bisa ditetapkan lewat `private-data/import-decisions.json`: `{"names": {"<nim>": "Nama Resmi"}}`.
 
 ## Struktur
 

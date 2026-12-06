@@ -13,7 +13,9 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset --local",
     "db:types": "supabase gen types typescript --local > src/types/database.ts",
-    "test:db": "bash tests/db/run.sh"
+    "test:db": "bash tests/db/run.sh",
+    "test": "vitest run",
+    "import:roster": "tsx scripts/import-roster.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -26,17 +28,22 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "fast-xml-parser": "^5.12.1",
+    "fflate": "^0.8.3",
+    "pg": "^8.23.1",
     "supabase": "^3.5.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=20.9"
+    "node": ">=22"
   }
 }
