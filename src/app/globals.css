@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/*
+ * Token sementara dari design system (03-ui-ux/01).
+ * Tema light/dark lengkap dan next-themes ditambahkan di tahap desain.
+ */
+:root {
+  --background: #f5f8fc;
+  --foreground: #17223b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #101a33;
+    --foreground: #f4f7fc;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-heading);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
+}
