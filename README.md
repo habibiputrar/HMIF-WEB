@@ -1,7 +1,6 @@
 # hmif-web
 
-Website dan portal pengurus HMIF Universitas Andalas.
-Spesifikasi lengkap ada di `docs/hmif-blueprint/` (mulai dari `README.md` di sana).
+Website dan portal pengurus HMIF Universitas Andalas. Repository ini berisi kerangka aplikasi, migrasi database, dan pengujian lokal.
 
 ## Stack
 
@@ -29,6 +28,7 @@ npm run dev
 | `npm run check` | lint + typecheck + build |
 | `npm run db:reset` | reset database **lokal** dan jalankan ulang migration + seed |
 | `npm run db:types` | generate `src/types/database.ts` dari schema lokal |
+| `npm run test:db` | migration + uji SQL di PostgreSQL lokal disposable (`PGHOST`, `PGPORT`) |
 
 `db:reset` hanya untuk database lokal. Jangan pernah reset database remote.
 
@@ -50,5 +50,4 @@ src/lib/                 supabase, auth, validation, integrations, security, env
 supabase/migrations/     migration SQL
 scripts/                 import-roster, bootstrap-admin, verify-data
 tests/                   unit, integration, e2e
-docs/                    blueprint dan log keputusan
 ```
