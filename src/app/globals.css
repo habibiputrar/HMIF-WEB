@@ -1,36 +1,462 @@
 @import "tailwindcss";
 
+/* Dark mode berbasis class (next-themes), bukan media query, agar pilihan pengguna dihormati. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
- * Token sementara dari design system (03-ui-ux/01).
- * Tema light/dark lengkap dan next-themes ditambahkan di tahap desain.
+ * Token semantik dari 03-ui-ux/01-art-direction-dan-design-system.md.
+ * Jangan menulis hex di JSX; pakai kelas token (bg-surface, text-muted-foreground, ...).
  */
 :root {
   --background: #f5f8fc;
+  --surface: #ffffff;
+  --surface-muted: #eef3f9;
   --foreground: #17223b;
+  --muted-foreground: #52627a;
+  --border: #dce4ef;
+  --primary: #1a2b57;
+  --primary-text: #ffffff;
+  --accent-cyan: #00dcdc;
+  --accent-teal: #008687;
+  --accent-gold: #e8a83e;
+  --accent-lavender: #7774d6;
+  /* Teks tautan/aksen yang lolos kontras AA di atas latar terang. */
+  --link: #1a2b57;
+  --accent-text: #006f70;
+  --focus: #008687;
+  --success: #17703b;
+  --danger: #b42318;
+  --hero-overlay: 16 26 51;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #101a33;
-    --foreground: #f4f7fc;
-  }
+.dark {
+  --background: #101a33;
+  --surface: #192747;
+  --surface-muted: #15213d;
+  --foreground: #f4f7fc;
+  --muted-foreground: #b1bed2;
+  --border: #304163;
+  --primary: #a8b9ff;
+  --primary-text: #101a33;
+  --accent-cyan: #00dcdc;
+  --accent-teal: #29b6ae;
+  --accent-gold: #f2bd62;
+  --accent-lavender: #aaa7ff;
+  --link: #c5d1ff;
+  --accent-text: #5fd6cf;
+  --focus: #29b6ae;
+  --success: #6fd49a;
+  --danger: #ff9b8f;
+  --hero-overlay: 8 13 28;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-body);
-  --font-heading: var(--font-heading);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-text: var(--primary-text);
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-teal: var(--accent-teal);
+  --color-accent-gold: var(--accent-gold);
+  --color-accent-lavender: var(--accent-lavender);
+  --color-link: var(--link);
+  --color-accent-text: var(--accent-text);
+  --color-focus: var(--focus);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-heading: var(--font-heading), var(--font-body), system-ui, sans-serif;
+  --ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-padding-top: 5rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-body), system-ui, sans-serif;
+  /* Transisi tema hanya pada warna, bukan semua properti. */
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---------- Display & dekorasi ---------- */
+.text-display {
+  font-family: var(--font-heading), var(--font-body), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+}
+
+/* Grid garis halus (bukan titik), dipudarkan ke tepi. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklab, var(--foreground) 7%, transparent) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 70% at 60% 40%, black 30%, transparent 75%);
+}
+
+/* Teks bergaris tepi untuk angka/periode besar. */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+
+/* Efek sorot mengikuti kursor (posisi diisi komponen SpotlightCard). */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 250ms ease;
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in oklab, var(--accent-cyan) 18%, transparent),
+    transparent 60%
+  );
+}
+.spotlight:hover::before,
+.spotlight:focus-within::before {
+  opacity: 1;
+}
+
+/* ---------- Animasi ---------- */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: marquee 38s linear infinite;
+}
+.marquee:hover .animate-marquee,
+.marquee:focus-within .animate-marquee {
+  animation-play-state: paused;
+}
+
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes node-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.75;
+  }
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-float {
+  animation: float-y 7s ease-in-out infinite;
+}
+.animate-spin-slow {
+  animation: spin-slow 60s linear infinite;
+}
+/* Elemen memakai pathLength="1" sehingga panjang garis selalu 1. */
+.net-line {
+  stroke-dasharray: 1;
+  animation: draw-line 1.4s var(--ease-entrance) both;
+}
+.net-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-pulse 3.6s ease-in-out infinite;
+}
+
+/* Reveal saat scroll: hanya aktif setelah JS memasang data-reveal="hidden",
+   jadi konten tetap tampil bila JS gagal. */
+[data-reveal] {
+  transition:
+    opacity 600ms var(--ease-entrance),
+    transform 600ms var(--ease-entrance);
+}
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* ---------- Transisi antarhalaman (View Transitions) ---------- */
+/* Header jadi jangkar: tidak ikut bergeser. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+/* Tirai menu selalu di lapisan teratas dan tampil apa adanya selama View Transition. */
+::view-transition-group(route-curtain) {
+  animation: none;
+  z-index: 200;
+}
+::view-transition-old(route-curtain) {
+  display: none;
+}
+::view-transition-new(route-curtain) {
+  animation: none;
+}
+/* Klik saat animasi tetap diteruskan ke halaman. */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--vt-offset-x, 0) var(--vt-offset-y, 0);
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+::view-transition-old(.page-fade) {
+  animation: 160ms ease-in both vt-fade reverse;
+}
+::view-transition-new(.page-fade) {
+  --vt-offset-y: 24px;
+  animation:
+    260ms var(--ease-entrance) 120ms both vt-fade,
+    480ms var(--ease-entrance) 120ms both vt-slide;
+}
+
+::view-transition-old(.nav-forward) {
+  --vt-offset-x: -72px;
+  animation:
+    160ms ease-in both vt-fade reverse,
+    420ms var(--ease-entrance) both vt-slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --vt-offset-x: 72px;
+  animation:
+    260ms ease-out 140ms both vt-fade,
+    460ms var(--ease-entrance) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --vt-offset-x: 72px;
+  animation:
+    160ms ease-in both vt-fade reverse,
+    420ms var(--ease-entrance) both vt-slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --vt-offset-x: -72px;
+  animation:
+    260ms ease-out 140ms both vt-fade,
+    460ms var(--ease-entrance) both vt-slide;
+}
+
+/* ---------- Intro pembuka ---------- */
+@keyframes intro-letter {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes intro-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes intro-exit {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+.intro-splash {
+  animation: intro-exit 750ms cubic-bezier(0.76, 0, 0.24, 1) 1600ms forwards;
+}
+.intro-splash[data-skipped] {
+  animation-delay: 0ms;
+  animation-duration: 500ms;
+}
+.intro-letter {
+  animation: intro-letter 700ms var(--ease-entrance) both;
+}
+.intro-sub {
+  animation: intro-fade-up 500ms var(--ease-entrance) 650ms both;
+}
+.intro-mark {
+  animation: intro-fade-up 600ms var(--ease-entrance) both;
+}
+.intro-progress {
+  animation: intro-progress 1300ms cubic-bezier(0.65, 0, 0.35, 1) 200ms both;
+}
+:root[data-intro-seen] .intro-splash {
+  display: none;
+}
+/* Animasi masuk halaman menunggu intro selesai pada kunjungan pertama. */
+:root:not([data-intro-seen]) main .animate-rise {
+  animation-delay: 1.75s !important;
+}
+
+/* ---------- Tirai antarmenu ---------- */
+@keyframes curtain-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes curtain-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-100%);
+  }
+}
+.route-curtain {
+  transform: translateY(100%);
+  visibility: hidden;
+  pointer-events: none;
+}
+.route-curtain[data-phase="cover"],
+.route-curtain[data-phase="wait"],
+.route-curtain[data-phase="reveal"] {
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+.route-curtain[data-phase="cover"] {
+  animation: curtain-in 520ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+.route-curtain[data-phase="reveal"] {
+  animation: curtain-out 620ms cubic-bezier(0.76, 0, 0.24, 1) 120ms both;
+}
+.route-curtain-content {
+  opacity: 0;
+}
+.route-curtain[data-phase="cover"] .route-curtain-content,
+.route-curtain[data-phase="wait"] .route-curtain-content {
+  animation: intro-fade-up 420ms var(--ease-entrance) 180ms both;
+}
+.route-curtain[data-phase="reveal"] .route-curtain-content {
+  opacity: 1;
+}
+
+/* Masuk halus untuk elemen yang ditandai; konten tetap terlihat tanpa JS. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-rise {
+  animation: rise-in 520ms var(--ease-entrance) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  /* Marquee menjadi daftar statis; salinan dekoratif disembunyikan. */
+  .animate-marquee {
+    flex-wrap: wrap;
+    width: auto !important;
+  }
+  .marquee-copy {
+    display: none !important;
+  }
+  [data-reveal="hidden"] {
+    opacity: 1;
+    transform: none;
+  }
+  .intro-splash,
+  .route-curtain {
+    display: none !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }

@@ -43,6 +43,8 @@ npm run dev
 
 ## Impor pengurus
 
+Konfigurasi nama kabinet dan periode tidak disertakan di repository publik. Siapkan pemetaan lokal privat sebelum memakai script impor.
+
 1. Simpan spreadsheet di `private-data/`.
 2. Pratinjau (tanpa database): `npm run import:roster -- --file "private-data/<file>.xlsx"`.
    Laporan tanpa NIM penuh tersimpan di `private-data/import-output/`.

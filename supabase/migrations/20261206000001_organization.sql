@@ -1,5 +1,5 @@
 -- 001 Organisasi: kabinet, periode, unit, jabatan, orang, identitas privat, penugasan.
--- Kontrak: docs/hmif-blueprint/02-data/02-data-dictionary.md
+-- Struktur organisasi untuk periode kabinet dan penugasan pengurus.
 -- FK people.photo_asset_id -> media_assets ditambahkan di 006 (siklus).
 
 -- ---------------------------------------------------------------------------
